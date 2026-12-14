@@ -1,0 +1,168 @@
+name: CD Staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - preview
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Core API
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: infrastructure/docker/core-api/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}-core-api
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push Frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: infrastructure/docker/frontend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}-frontend
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to Staging (Ansible)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            cd /opt/gaza-action-staging
+            docker compose pull
+            docker compose up -d --remove-orphans
+            docker image prune -f
+
+      - name: Health Check
+        run: |
+          sleep 30
+          curl -f https://staging.gaza-action.global/health || exit 1
+          curl -f https://staging.gaza-action.global/api/health || exit 1
+
+      - name: Smoke Tests
+        run: |
+          # Run critical path tests against staging
+          npx playwright test --project=staging --grep @smoke
+
+  deploy-preview:
+    name: Deploy Preview (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=pr,event=pull_request
+            type=sha,prefix=
+
+      - name: Build and push Core API
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: infrastructure/docker/core-api/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}-core-api
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Build and push Frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: infrastructure/docker/frontend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}-frontend
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Deploy Preview
+        run: |
+          # Deploy to preview environment (k3s namespace or separate server)
+          PR_NUMBER=${{ github.event.number }}
+          kubectl set image deployment/core-api core-api=${{ steps.meta.outputs.tags }}-core-api -n preview-pr-${PR_NUMBER}
+          kubectl set image deployment/frontend frontend=${{ steps.meta.outputs.tags }}-frontend -n preview-pr-${PR_NUMBER}
+          kubectl rollout status deployment/core-api -n preview-pr-${PR_NUMBER} --timeout=300s
+          kubectl rollout status deployment/frontend -n preview-pr-${PR_NUMBER} --timeout=300s
+
+      - name: Comment PR with Preview URL
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = ${{ github.event.number }};
+            const url = `https://pr-${pr}.preview.gaza-action.global`;
+            await github.rest.issues.createComment({
+              issue_number: pr,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `🚀 Preview deployment ready: ${url}\n\nThis will be automatically cleaned up when the PR is closed.`
+            });

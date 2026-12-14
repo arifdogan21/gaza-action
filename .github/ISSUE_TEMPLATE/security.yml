@@ -1,0 +1,165 @@
+name: Security Vulnerability (Internal Use Only)
+description: Report a security vulnerability — DO NOT USE THIS FORM PUBLICLY
+title: "[SECURITY] "
+labels: ["security", "confidential"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **STOP — DO NOT SUBMIT SECURITY ISSUES HERE**
+
+        This template is for **internal tracking only** after a vulnerability has been reported via the proper channel.
+
+        **To report a security vulnerability:**
+        - Email: `security@gaza-action.global` (PGP: https://security.gaza-action.global/pgp.asc)
+        - Signal: `+90-XXX-XXX-XX` (shared in Matrix #security:gaza-action.global)
+        - Tor: `http://gaza-action-security.onion`
+        - Anonymously: `https://gaza-action.global/report` (Tor-friendly)
+
+        **NEVER** report security issues via public GitHub issues, discussions, or Matrix rooms.
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Internal Use Confirmation
+      options:
+        - label: I am a member of the Security Team or Trust & Safety
+          required: true
+        - label: This vulnerability was reported via the proper private channel
+          required: true
+        - label: I will NOT disclose details in public comments
+          required: true
+
+  - type: input
+    id: cve
+    attributes:
+      label: CVE ID (if assigned)
+      placeholder: "CVE-2024-XXXXX or GHSA-xxxx-xxxx-xxxx"
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: CVSS Severity
+      options:
+        - Critical (9.0-10.0)
+        - High (7.0-8.9)
+        - Medium (4.0-6.9)
+        - Low (0.1-3.9)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Core API (ActivityPub, Auth, Federation)
+        - Frontend (XSS, CSRF, CSP bypass)
+        - Matrix (Synapse config, E2EE, Bot)
+        - Infrastructure (Docker, K8s, Ansible, Secrets)
+        - Dependencies (Supply chain)
+        - Cryptography (Key management, Signatures)
+        - Federation (HTTP Signatures, Replay, Spoofing)
+        - Translation (LibreTranslate, Model poisoning)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Vulnerability Description
+      description: Technical details, root cause, attack vector
+      placeholder: |
+        **Component**: Core API - HTTP Signature Verification
+        **Vector**: Remote attacker crafts malicious ActivityPub activity with replayed signature
+        **Root Cause**: Nonce store not checking timestamp window, allows replay after key rotation
+        **Impact**: Federation spoofing — attacker can announce fake campaigns as legitimate instance
+
+  - type: textarea
+    id: poc
+    attributes:
+      label: Proof of Concept
+      description: Steps to reproduce (will be redacted in public advisories)
+      placeholder: |
+        1. Capture valid HTTP Signature from legitimate instance
+        2. Replay with modified payload after 24h
+        3. Target instance accepts (nonce not expired)
+        4. Malicious Announce activity federated
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact Assessment
+      description: What can an attacker achieve? Data affected? Users at risk?
+      placeholder: |
+        - Federation spoofing: Fake campaigns, boycotts, alerts attributed to trusted instances
+        - Reputation damage: Legitimate instances blamed for malicious content
+        - User trust: Volunteers misled by fake urgent actions
+        - No direct data breach (signatures don't expose private keys)
+
+  - type: textarea
+    id: affected_versions
+    attributes:
+      label: Affected Versions
+      placeholder: |
+        - Core API: < v0.9.0 (commit abc1234)
+        - All instances running vulnerable version
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: Fix Description
+      description: How was it fixed? Commit/PR reference
+      placeholder: |
+        **Fix**: Added timestamp validation (5 min window) + nonce persistence with TTL
+        **PR**: #1234
+        **Commit**: def5678
+        **Released**: v0.9.1
+
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: Workarounds / Mitigations (for users who can't upgrade immediately)
+      placeholder: |
+        - Instance operators: Block federation from unknown instances temporarily
+        - Monitor inbox for suspicious Announce activities
+        - Rotate ActivityPub keys manually
+
+  - type: dropdown
+    id: disclosure
+    attributes:
+      label: Disclosure Status
+      options:
+        - Private (reported, not yet fixed)
+        - Embargo (fix ready, coordinating with instances)
+        - Coordinated Disclosure (advisory published, users upgrading)
+        - Public (fully disclosed, CVE assigned)
+    validations:
+      required: true
+
+  - type: textarea
+    id: credits
+    attributes:
+      label: Reporter Credits
+      description: How should the reporter be credited? (Name, handle, anonymous)
+      placeholder: "Anonymous researcher via security@gaza-action.global"
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline
+      placeholder: |
+        2024-01-10: Reported via security@
+        2024-01-11: Triage confirmed, severity assessed
+        2024-01-12: Fix developed, tested
+        2024-01-13: Embargo coordination with 5 instance operators
+        2024-01-15: v0.9.1 released, advisory published
+        2024-01-16: CVE-2024-XXXXX assigned
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        **Reminder**: This issue is CONFIDENTIAL. Do not reference it in public commits, PRs, or discussions until disclosure is complete.
+        Use `git commit --no-verify` for security fix commits if needed.

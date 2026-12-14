@@ -1,0 +1,160 @@
+name: Feature Request
+description: Suggest a new feature or enhancement
+title: "[FEAT] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please provide as much detail as possible.
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      options:
+        - label: I've searched existing issues and this is not a duplicate
+          required: true
+        - label: This aligns with the project's mission (Palestine solidarity, human rights, anti-censorship)
+          required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component
+      options:
+        - Core API (ActivityPub, Actions, Federation)
+        - Frontend (UI, UX, i18n, PWA)
+        - Matrix Integration (Chat, Bots, Spaces)
+        - Translation (LibreTranslate, Bergamot, Weblate)
+        - Federation/Discovery (WebFinger, NodeInfo, Allowlist)
+        - Moderation/Trust & Safety
+        - Infrastructure/Deployment
+        - Documentation/Onboarding
+        - Accessibility (a11y)
+        - Security/OpSec
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve? Who benefits?
+      placeholder: |
+        As a [user type], I want to [action] so that [benefit].
+        Currently, [pain point].
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe your ideal solution
+      placeholder: |
+        I propose adding [feature] that works by [mechanism].
+        It would integrate with [component] via [API/UI].
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other solutions you've thought of and why they're less ideal
+
+  - type: textarea
+    id: ux
+    attributes:
+      label: UX / User Flow
+      description: How would a user interact with this? Mockups welcome.
+      placeholder: |
+        1. User navigates to...
+        2. Clicks...
+        3. Sees...
+        4. Can...
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Critical (Blocks launch, legal requirement, security)
+        - High (Major user value, strategic)
+        - Medium (Nice to have, improves UX)
+        - Low (Polish, future consideration)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Estimated Effort
+      options:
+        - XS (< 1 day)
+        - S (1-3 days)
+        - M (1-2 weeks)
+        - L (2-4 weeks)
+        - XL (> 1 month)
+        - Unknown
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: requirements
+    attributes:
+      label: Requirements
+      options:
+        - label: Must be federated (works across instances)
+          required: false
+        - label: Must support E2EE / privacy by default
+          required: false
+        - label: Must support 40+ languages including RTL
+          required: false
+        - label: Must work offline (PWA)
+          required: false
+        - label: Must be accessible (WCAG 2.1 AA)
+          required: false
+        - label: Requires database migration
+          required: false
+        - label: Requires new infrastructure
+          required: false
+
+  - type: textarea
+    id: security
+    attributes:
+      label: Security / OpSec Considerations
+      description: Any threats, attack vectors, or privacy implications?
+      placeholder: |
+        - Data sensitivity: [public/internal/confidential/restricted]
+        - Threat model: [what could go wrong]
+        - Mitigations: [how we protect]
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Testing Strategy
+      description: How do we verify this works?
+      placeholder: |
+        - Unit tests: [what to test]
+        - Integration tests: [scenarios]
+        - E2E tests: [user flows]
+        - Manual testing: [checklist]
+        - Security review needed: [yes/no]
+
+  - type: textarea
+    id: rollout
+    attributes:
+      label: Rollout Plan
+      description: How do we deploy this safely?
+      placeholder: |
+        - Feature flag: [name]
+        - Canary: [percentage]
+        - Rollback plan: [steps]
+        - Migration: [if applicable]
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Links to references, designs, RFCs, related issues

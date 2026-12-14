@@ -1,0 +1,124 @@
+name: Bug Report
+description: Report a bug or unexpected behavior
+title: "[BUG] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the sections below to help us understand and fix the issue.
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      options:
+        - label: I've searched existing issues and this is not a duplicate
+          required: true
+        - label: I'm using the latest version (main branch or latest release)
+          required: true
+        - label: This is NOT a security vulnerability (if it is, email security@gaza-action.global instead)
+          required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Core API (Go/Rust)
+        - Frontend (Next.js)
+        - Matrix Bot (Translation/Moderation/Alerts)
+        - Matrix Homeserver (Synapse)
+        - LibreTranslate
+        - Infrastructure (Docker/K8s/Ansible)
+        - Documentation
+        - i18n/Translation
+        - Federation (ActivityPub)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version/Commit
+      description: Git commit hash, tag, or branch where bug occurs
+      placeholder: "abc1234 or v0.9.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clear and concise description of the bug
+      placeholder: What happened? What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Step-by-step instructions to reproduce the bug
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Scroll down to '...'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Messages
+      description: Paste relevant logs, stack traces, or error messages
+      render: shell
+      placeholder: |
+        ERROR 2024-01-15T10:30:00Z core-api: failed to verify HTTP signature: key not found
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Where does this happen?
+      placeholder: |
+        - OS: Ubuntu 22.04 / macOS 14 / Windows 11
+        - Browser: Firefox 121 / Chrome 120 / Safari 17
+        - Deployment: Local Docker / Staging / Production (which instance?)
+        - Node: 20.10.0 / Go: 1.22 / Rust: 1.79
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Recordings
+      description: Drag and drop or paste screenshots (max 10MB each)
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Critical (Data loss, security breach, service down)
+        - High (Major feature broken, no workaround)
+        - Medium (Feature partially broken, workaround exists)
+        - Low (Minor issue, cosmetic, minor inconvenience)
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Any other information, configuration, or data that might help
+
+  - type: checkboxes
+    id: opsec
+    attributes:
+      label: OpSec Considerations
+      options:
+        - label: This issue does NOT contain sensitive information (IPs, keys, user data, locations)
+          required: true
+        - label: I understand that issue content is public and may be indexed by search engines
+          required: true

@@ -1,0 +1,122 @@
+{
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "https://${MATRIX_SERVER_NAME:-localhost}",
+      "server_name": "${MATRIX_SERVER_NAME:-localhost}"
+    },
+    "m.identity_server": {
+      "base_url": "https://vector.im"
+    }
+  },
+  "disable_custom_urls": false,
+  "disable_guests": true,
+  "disable_3pid_login": false,
+  "disable_3pid_verification": false,
+  "brand": "Gaza Action",
+  "branding": {
+    "welcomeBackgroundUrl": "https://gaza-action.global/assets/welcome-bg.jpg",
+    "authHeaderLogoUrl": "https://gaza-action.global/assets/logo.svg",
+    "authFooterLinks": [
+      "https://gaza-action.global/privacy",
+      "https://gaza-action.global/terms"
+    ]
+  },
+  "integrations_ui_url": "https://scalar.vector.im/",
+  "integrations_rest_url": "https://scalar.vector.im/api",
+  "integrations_widgets_urls": [
+    "https://scalar.vector.im/_matrix/integrations/v1",
+    "https://scalar.vector.im/_matrix/integrations/v1/widgets",
+    "https://scalar.vector.im/_matrix/integrations/v1/widgets"
+  ],
+  "bug_report_endpoint_url": "https://github.com/gaza-action/gaza-action/issues/new?template=bug_report.yml",
+  "defaultCountryCode": "TR",
+  "showLabsSettings": true,
+  "features": {
+    "feature_new_spaces": "labs",
+    "feature_threads": "labs",
+    "feature_custom_status": "labs",
+    "feature_voip": "labs",
+    "feature_widgets": "labs",
+    "feature_e2e_cross_signing": "labs"
+  },
+  "default_theme": "light",
+  "themes": [
+    "light",
+    "dark",
+    "high_contrast"
+  ],
+  "piwik": false,
+  "welcomeUserId": "@welcome:${MATRIX_SERVER_NAME:-localhost}",
+  "termsAndConditionsUrl": "https://gaza-action.global/terms",
+  "privacyPolicyUrl": "https://gaza-action.global/privacy",
+  "enableGuestAccess": false,
+  "showRegistrationFields": false,
+  "registrationConfig": {
+    "enabled": true,
+    "termsUrl": "https://gaza-action.global/terms",
+    "privacyUrl": "https://gaza-action.global/privacy"
+  },
+  "posthog": false,
+  "sentry": {
+    "dsn": "",
+    "environment": "production"
+  },
+  "jitsi": {
+    "preferredDomain": "meet.gaza-action.global",
+    "jitsiUrl": "https://meet.gaza-action.global"
+  },
+  "roomDirectory": {
+    "servers": [
+      "${MATRIX_SERVER_NAME:-localhost}"
+    ]
+  },
+  "crossOriginRendererUrl": "https://element.crossoriginrenderer.vector.im/",
+  "privilegedUsers": [],
+  "allowThirdPartyInvites": false,
+  "mapStyleUrl": "https://tiles.vector.im/v1/styles.json",
+  "verificationMethods": [
+    "emoji",
+    "qr",
+    "curve25519"
+  ],
+  "hideIdleUsers": true,
+  "showGuestCount": false,
+  "enablePublicRooms": false,
+  "enableLocalSearch": true,
+  "enableRoomPreviews": false,
+  "enablePresence": false,
+  "showPasswordRequirements": true,
+  "defaultRoomVersion": "10",
+  "supportedRoomVersions": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+  ],
+  "widgetApiEndpoints": [
+    "https://api.gaza-action.global/widget",
+    "https://widgets.gaza-action.global"
+  ],
+  "customAppConfig": {
+    "gazaAction": {
+      "apiBaseUrl": "https://api.gaza-action.global",
+      "translationEnabled": true,
+      "translationServerUrl": "https://translate.gaza-action.global",
+      "supportedLanguages": [
+        "tr", "en", "ar", "de", "fr", "es", "fa", "ur", "ku", "ps", "he", "ru", "zh", "pt", "hi", "bn", "id", "sw", "am", "ti", "om", "so"
+      ],
+      "rtlLanguages": [
+        "ar", "fa", "ur", "he", "ku", "ps"
+      ],
+      "opSecMode": true,
+      "enableEphemeralMessages": true,
+      "maxMessageAge": "90d"
+    }
+  }
+}

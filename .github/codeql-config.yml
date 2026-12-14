@@ -1,0 +1,70 @@
+# CodeQL Configuration for Gaza Action Platform
+
+name: "Gaza Action Platform CodeQL Config"
+
+# Disable default queries, use security-and-quality + custom
+disable-default-queries: false
+
+# Additional query suites
+queries:
+  - uses: security-and-quality
+  - uses: security-extended
+
+# Paths to ignore
+paths-ignore:
+  - "node_modules"
+  - ".next"
+  - "dist"
+  - "build"
+  - "*.generated.ts"
+  - "*.pb.go"
+  - "**/migrations/**"
+  - "**/fixtures/**"
+  - "**/testdata/**"
+  - "**/*_test.go"
+  - "**/*_test.ts"
+  - "**/*.spec.ts"
+  - "**/*.test.ts"
+  - "docs/**"
+  - "scripts/**"
+  - ".github/**"
+  - "*.md"
+  - "*.yml"
+  - "*.yaml"
+  - "Dockerfile*"
+  - "docker-compose*"
+  - ".dockerignore"
+  - ".gitignore"
+  - ".prettierrc*"
+  - ".eslintrc*"
+  - "tsconfig*.json"
+  - "package.json"
+  - "pnpm-lock.yaml"
+  - "go.mod"
+  - "go.sum"
+  - "Cargo.toml"
+  - "Cargo.lock"
+
+# Paths to include (explicit)
+paths:
+  - "apps/core-api"
+  - "apps/frontend"
+  - "apps/matrix-bots"
+  - "packages/shared-types"
+  - "packages/i18n"
+  - "packages/activitypub"
+  - "packages/ui-components"
+
+# Custom queries for our codebase
+queries:
+  - uses: ./codeql-queries
+
+# Language-specific settings
+languages:
+  - typescript
+  - go
+  - rust
+
+# Severity thresholds for PR checks
+# Only fail on high/critical in PR
+# (configured in workflow)

@@ -1,0 +1,215 @@
+version: 2
+updates:
+  # ==========================================
+  # NPM / PNPM (Frontend, Shared Packages)
+  # ==========================================
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "npm"
+      - "frontend"
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
+    groups:
+      # Group minor/patch updates for faster review
+      react-ecosystem:
+        patterns:
+          - "react*"
+          - "@types/react*"
+          - "next*"
+          - "@next/*"
+        update-types: ["minor", "patch"]
+      testing:
+        patterns:
+          - "@testing-library/*"
+          - "vitest*"
+          - "playwright*"
+          - "@playwright/*"
+        update-types: ["minor", "patch"]
+      linting:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "prettier*"
+          - "@prettier/*"
+          - "stylelint*"
+        update-types: ["minor", "patch"]
+      i18n:
+        patterns:
+          - "next-intl*"
+          - "intl-*"
+        update-types: ["minor", "patch"]
+      ui:
+        patterns:
+          - "@radix-ui/*"
+          - "lucide-react*"
+          - "tailwindcss*"
+          - "@tailwindcss/*"
+        update-types: ["minor", "patch"]
+    ignore:
+      # Major versions require manual review
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 10
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+
+  # ==========================================
+  # GO (Core API)
+  # ==========================================
+  - package-ecosystem: "gomod"
+    directory: "/apps/core-api"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:30"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "go"
+      - "core-api"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      stdlib:
+        patterns:
+          - "golang.org/x/*"
+        update-types: ["minor", "patch"]
+      activitypub:
+        patterns:
+          - "github.com/activitypub/*"
+          - "github.com/go-fed/*"
+        update-types: ["minor", "patch"]
+      database:
+        patterns:
+          - "github.com/jackc/pgx*"
+          - "github.com/pressly/goose*"
+        update-types: ["minor", "patch"]
+      crypto:
+        patterns:
+          - "golang.org/x/crypto*"
+          - "filippo.io/age*"
+        update-types: ["patch"]  # Security only
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+
+  # ==========================================
+  # RUST (Future: Matrix bots, CLI tools)
+  # ==========================================
+  - package-ecosystem: "cargo"
+    directory: "/apps/matrix-bots"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "rust"
+      - "matrix-bots"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      matrix:
+        patterns:
+          - "ruma*"
+          - "matrix-sdk*"
+        update-types: ["minor", "patch"]
+      crypto:
+        patterns:
+          - "ed25519*"
+          - "x25519*"
+          - "aes*"
+          - "chacha20*"
+        update-types: ["patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+
+  # ==========================================
+  # DOCKER (Base Images)
+  # ==========================================
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "04:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "docker"
+      - "infrastructure"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    # Only update patch versions for base images automatically
+    # Minor/major require testing
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    open-pull-requests-limit: 5
+
+  # ==========================================
+  # GITHUB ACTIONS
+  # ==========================================
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "04:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "ci"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    # Pin to specific SHA for security
+    # Only update if new SHA is verified
+    allow:
+      - dependency-type: "direct"
+    open-pull-requests-limit: 5
+
+  # ==========================================
+  # DOCKER COMPOSE (for local dev)
+  # ==========================================
+  - package-ecosystem: "docker"
+    directory: "/infrastructure/docker"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "04:30"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "docker"
+      - "dev"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    open-pull-requests-limit: 3
+
+# ==========================================
+# SECURITY SETTINGS
+# ==========================================
+# All ecosystems: enable security advisories
+# This creates PRs for GHSA/CVE fixes immediately
+# regardless of schedule
+# (Configured per-ecosystem above via patch-only groups)

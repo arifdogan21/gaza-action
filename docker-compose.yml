@@ -1,0 +1,318 @@
+version: '3.8'
+
+# Gaza Action Platform — Local Development Stack
+# Usage: docker compose up -d
+#        docker compose logs -f
+#        docker compose down -v  # clean reset
+
+services:
+  # ==========================================
+  # DATABASES
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: gaza-action-postgres
+    environment:
+      POSTGRES_DB: gaza_action
+      POSTGRES_USER: gaza_action
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_password_change_in_prod}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gaza_action -d gaza_action"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gaza-action-internal
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  redis:
+    image: redis:7-alpine
+    container_name: gaza-action-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - gaza-action-internal
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # ==========================================
+  # MATRIX HOMESERVER (Synapse)
+  # ==========================================
+  synapse:
+    image: matrixdotorg/synapse:v1.106.0
+    container_name: gaza-action-synapse
+    environment:
+      SYNAPSE_SERVER_NAME: ${MATRIX_SERVER_NAME:-localhost}
+      SYNAPSE_REPORT_STATS: "false"
+      SYNAPSE_ENABLE_REGISTRATION: "true"
+      SYNAPSE_ENABLE_REGISTRATION_WITHOUT_VERIFICATION: "true"
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${SYNAPSE_DB_PASSWORD:-dev_password_change_in_prod}
+      SYNAPSE_CONFIG_DIR: /data
+    volumes:
+      - synapse-data:/data
+      - ./infrastructure/docker/matrix-synapse/homeserver.yaml:/data/homeserver.yaml:ro
+      - ./infrastructure/docker/matrix-synapse/log.config:/data/log.config:ro
+    ports:
+      - "8008:8008"
+      - "8448:8448"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - gaza-action-internal
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  # Matrix Worker (for federation/sync)
+  synapse-worker:
+    image: matrixdotorg/synapse:v1.106.0
+    container_name: gaza-action-synapse-worker
+    environment:
+      SYNAPSE_SERVER_NAME: ${MATRIX_SERVER_NAME:-localhost}
+      SYNAPSE_WORKER_NAME: federation_sender
+      SYNAPSE_WORKER_APP: synapse.app.federation_sender
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${SYNAPSE_DB_PASSWORD:-dev_password_change_in_prod}
+    volumes:
+      - synapse-data:/data
+      - ./infrastructure/docker/matrix-synapse/worker.yaml:/data/worker.yaml:ro
+    depends_on:
+      - synapse
+    networks:
+      - gaza-action-internal
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  # Element Web (Matrix Client)
+  element-web:
+    image: vectorim/element-web:v1.11.60
+    container_name: gaza-action-element
+    volumes:
+      - ./infrastructure/docker/matrix-synapse/element-config.json:/app/config.json:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - synapse
+    networks:
+      - gaza-action-internal
+
+  # ==========================================
+  # TRANSLATION SERVICE (LibreTranslate)
+  # ==========================================
+  libretranslate:
+    image: libretranslate/libretranslate:v1.7.0
+    container_name: gaza-action-libretranslate
+    environment:
+      LT_LOAD_ONLY: "en,tr,ar,de,fr,es,fa,ur,ku,ps,he"
+      LT_THREADS: "4"
+      LT_CORS: "true"
+      LT_UPDATE_MODELS: "true"
+    volumes:
+      - libretranslate-models:/home/libretranslate/.local/share/argos-translate
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/languages"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - gaza-action-internal
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+
+  # ==========================================
+  # APPLICATION SERVICES
+  # ==========================================
+  core-api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/core-api/Dockerfile.dev
+    container_name: gaza-action-core-api
+    environment:
+      DATABASE_URL: postgres://gaza_action:dev_password_change_in_prod@postgres:5432/gaza_action?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      MATRIX_HOMESERVER_URL: http://synapse:8008
+      MATRIX_DOMAIN: ${MATRIX_SERVER_NAME:-localhost}
+      LIBRETRANSLATE_URL: http://libretranslate:5000
+      ACTIVITYPUB_DOMAIN: ${ACTIVITYPUB_DOMAIN:-localhost}
+      ACTIVITYPUB_PRIVATE_KEY_PATH: /secrets/activitypub.key
+      LOG_LEVEL: debug
+      ENVIRONMENT: development
+    volumes:
+      - ./apps/core-api:/app:cached
+      - ./infrastructure/docker/core-api/secrets:/secrets:ro
+    ports:
+      - "8081:8081"
+      - "9090:9090"  # metrics
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      synapse:
+        condition: service_healthy
+      libretranslate:
+        condition: service_healthy
+    networks:
+      - gaza-action-internal
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/core-api
+          target: /app
+          ignore:
+            - vendor/
+            - .git/
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend/Dockerfile.dev
+    container_name: gaza-action-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8081
+      NEXT_PUBLIC_MATRIX_HOMESERVER: http://localhost:8008
+      NEXT_PUBLIC_ACTIVITYPUB_DOMAIN: ${ACTIVITYPUB_DOMAIN:-localhost}
+      NEXT_PUBLIC_LIBRETRANSLATE_URL: http://localhost:5000
+      NEXT_PUBLIC_DEFAULT_LOCALE: tr
+      NEXT_PUBLIC_ENABLE_RTL: "true"
+    volumes:
+      - ./apps/frontend:/app:cached
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - core-api
+    networks:
+      - gaza-action-internal
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/frontend
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+            - .git/
+
+  # ==========================================
+  # MONITORING (Optional - enable with profile)
+  # ==========================================
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: gaza-action-prometheus
+    profiles: ["monitoring"]
+    volumes:
+      - ./infrastructure/docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9091:9090"
+    networks:
+      - gaza-action-internal
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: gaza-action-grafana
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/docker/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./infrastructure/docker/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - gaza-action-internal
+
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: gaza-action-loki
+    profiles: ["monitoring"]
+    volumes:
+      - ./infrastructure/docker/loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    networks:
+      - gaza-action-internal
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: gaza-action-promtail
+    profiles: ["monitoring"]
+    volumes:
+      - ./infrastructure/docker/promtail/promtail-config.yaml:/etc/promtail/config.yml:ro
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    depends_on:
+      - loki
+    networks:
+      - gaza-action-internal
+
+volumes:
+  postgres-data:
+  redis-data:
+  synapse-data:
+  libretranslate-models:
+  prometheus-data:
+  grafana-data:
+  loki-data:
+
+networks:
+  gaza-action-internal:
+    driver: bridge
+    name: gaza-action-internal
