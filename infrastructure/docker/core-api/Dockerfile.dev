@@ -1,0 +1,38 @@
+# Gaza Action Core API — Development Dockerfile
+# Hot reload with air, debugging with delve
+
+FROM golang:1.22-alpine
+
+# Install dev dependencies
+RUN apk add --no-cache \
+    git \
+    make \
+    gcc \
+    musl-dev \
+    ca-certificates \
+    bash \
+    curl
+
+# Install air for hot reload
+RUN go install github.com/air-verse/air@latest
+
+# Install delve for debugging
+RUN go install github.com/go-delve/delve/cmd/dlv@latest
+
+# Install goose for migrations
+RUN go install github.com/pressly/goose/v3/cmd/goose@latest
+
+# Set working directory
+WORKDIR /app
+
+# Copy go mod files
+COPY apps/core-api/go.mod apps/core-api/go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Expose ports
+EXPOSE 8081 9090 2345
+
+# Default command: air for hot reload
+CMD ["air", "-c", ".air.toml"]

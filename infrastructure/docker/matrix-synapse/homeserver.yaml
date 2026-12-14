@@ -1,0 +1,288 @@
+# Gaza Action Platform — Synapse Homeserver Configuration
+# Production-ready, federated, E2EE-enabled
+
+# ==========================================
+# SERVER IDENTITY
+# ==========================================
+server_name: "${MATRIX_SERVER_NAME:-localhost}"
+pid_file: /data/homeserver.pid
+
+# ==========================================
+# DATABASE
+# ==========================================
+database:
+  name: psycopg2
+  args:
+    host: postgres
+    port: 5432
+    database: synapse
+    user: synapse_user
+    password: "${SYNAPSE_DB_PASSWORD}"
+    cp_min: 5
+    cp_max: 20
+
+# ==========================================
+# NETWORK
+# ==========================================
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ['::', '0.0.0.0']
+    resources:
+      - names: [client, federation]
+        compress: true
+
+  - port: 8448
+    tls: true
+    type: http
+    x_forwarded: true
+    bind_addresses: ['::', '0.0.0.0']
+    resources:
+      - names: [federation]
+        compress: true
+
+# ==========================================
+# REGISTRATION & AUTH
+# ==========================================
+enable_registration: true
+enable_registration_without_verification: true
+registrations_require_3pid: false
+allow_guest_access: false
+
+# Password policy
+password_config:
+  enabled: true
+  localdb_enabled: true
+  pepper: "${SYNAPSE_PASSWORD_PEPPER}"
+
+# ==========================================
+# FEDERATION
+# ==========================================
+federation_domain_whitelist: []  # Empty = allow all (managed via allowlist in Core API)
+federation_metrics_domains: []
+
+# Outbound federation
+federation_client_minimum_tls_version: 1.2
+
+# ==========================================
+# MEDIA STORAGE
+# ==========================================
+media_store_path: /data/media_store
+uploads_path: /data/uploads
+max_upload_size: 50M
+media_store_path: /data/media_store
+dynamic_thumbnails: true
+thumbnail_sizes:
+  - width: 320
+    height: 240
+    method: scale
+  - width: 640
+    height: 480
+    method: scale
+  - width: 1280
+    height: 960
+    method: scale
+
+# Media retention
+media_retention:
+  enabled: true
+  default_policy:
+    min_lifetime: 30d
+    max_lifetime: 1y
+
+# ==========================================
+# CACHING (Redis)
+# ==========================================
+redis:
+  enabled: true
+  host: redis
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+
+caches:
+  # Per-cache config
+  "*":
+    factor: 0.1
+
+# ==========================================
+# LOGGING
+# ==========================================
+log_config: /data/log.config
+
+# ==========================================
+# METRICS & MONITORING
+# ==========================================
+enable_metrics: true
+report_stats: false
+metrics_port: 9090
+metrics_bind_host: '::'
+
+# ==========================================
+# SECURITY & PRIVACY
+# ==========================================
+# Trusted key servers for key verification
+trusted_key_servers:
+  - server_name: "matrix.org"
+  - server_name: "gaza-action.global"
+
+# Force E2EE for new rooms
+force_e2ee_for_new_rooms: true
+
+# Room version defaults
+default_room_version: "10"
+room_versions:
+  "10":
+    stable: true
+
+# ==========================================
+# SPACES & HIERARCHY
+# ==========================================
+space_summary_room_limit: 50
+space_summary_max_rooms: 200
+
+# ==========================================
+# THIRD PARTY RULES (Moderation)
+# ==========================================
+third_party_rules:
+  enabled: true
+  config:
+    document: "/data/moderation_rules.yaml"
+
+# ==========================================
+# PUSH RULES
+# ==========================================
+push:
+  enabled: true
+  include_content: false  # Privacy: don't send message content in push
+
+# ==========================================
+# TURN (VoIP)
+# ==========================================
+turn_uris: ["turn:turn.gaza-action.global:3478?transport=udp", "turn:turn.gaza-action.global:3478?transport=tcp"]
+turn_shared_secret: "${TURN_SHARED_SECRET}"
+turn_user_lifetime: 86400
+turn_allow_guests: false
+
+# ==========================================
+# EXPERIMENTAL FEATURES
+# ==========================================
+experimental_features:
+  msc3881: true   # Threads
+  msc3882: true   # Message translations
+  msc3440: true   # User profiles
+  msc3771: true   # Room version upgrades
+  msc3773: true   # Space hierarchy
+  msc3916: true   # Sliding sync (v3)
+
+# ==========================================
+# WORKER CONFIGURATION (for scaling)
+# ==========================================
+# This config is for the main process. Workers use worker.yaml
+worker_replication_secret: "${SYNAPSE_WORKER_SECRET}"
+
+# ==========================================
+# SIGNING KEYS
+# ==========================================
+signing_key_path: /data/keys/signing.key
+old_signing_keys: {}
+
+# ==========================================
+# TLS CERTIFICATES (managed by reverse proxy)
+# ==========================================
+tls_certificate_path: /data/certs/fullchain.pem
+tls_private_key_path: /data/certs/privkey.pem
+
+# ==========================================
+# RATE LIMITING
+# ==========================================
+rc_messages_per_second: 0.5
+rc_message_burst_count: 10
+rc_registration_per_second: 0.1
+rc_registration_burst_count: 3
+rc_login_address_per_second: 0.1
+rc_login_address_burst_count: 5
+rc_login_account_per_second: 0.1
+rc_login_account_burst_count: 5
+rc_joins_local_per_second: 0.1
+rc_joins_local_burst_count: 10
+rc_joins_remote_per_second: 0.05
+rc_joins_remote_burst_count: 5
+
+# ==========================================
+# IP RANGE BLACKLIST (Cloudflare, Tor exits, etc.)
+# ==========================================
+ip_range_blacklist:
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+  - "127.0.0.0/8"
+  - "169.254.0.0/16"
+  - "::1/128"
+  - "fe80::/10"
+
+# ==========================================
+# EMAIL (for password reset, verification)
+# ==========================================
+email:
+  smtp_host: "${SMTP_HOST}"
+  smtp_port: 587
+  smtp_user: "${SMTP_USER}"
+  smtp_pass: "${SMTP_PASS}"
+  force_tls: true
+  notif_from: "Gaza Action <noreply@${MATRIX_SERVER_NAME}>"
+  app_name: "Gaza Action"
+  enable_notifs: true
+  enable_tls: true
+
+# ==========================================
+# ACCOUNT DATA LIMITS
+# ==========================================
+max_avatar_size: 5M
+max_media_size: 50M
+max_media_count: 100
+
+# ==========================================
+# USER DIRECTORY
+# ==========================================
+user_directory:
+  enabled: true
+  search_all_users: false  # Privacy: only search local users by default
+
+# ==========================================
+# DEVICE MANAGEMENT
+# ==========================================
+device_name_display_limit: 10
+delete_devices_on_password_change: true
+
+# ==========================================
+# PREVIEW URL
+# ==========================================
+url_preview_enabled: true
+url_preview_ip_range_blacklist:
+  - "127.0.0.0/8"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+  - "169.254.0.0/16"
+  - "::1/128"
+  - "fe80::/10"
+  - "fc00::/7"
+url_preview_url_blacklist: []
+
+# ==========================================
+# THROTTLING
+# ==========================================
+redis:
+  enabled: true
+  host: redis
+  port: 6379
+
+# ==========================================
+# MAINTENANCE
+# ==========================================
+maintenance:
+  enabled: false
+  message: "Gaza Action Platform is undergoing maintenance. Please try again later."

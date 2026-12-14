@@ -1,0 +1,83 @@
+{
+  "name": "@gaza-action/monorepo",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "Gaza Action Platform — Federated, multilingual, censorship-resistant action platform",
+  "author": "Gaza Action Contributors <general@gaza-action.global>",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gaza-action/gaza-action.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gaza-action/gaza-action/issues"
+  },
+  "homepage": "https://gaza-action.global",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.4.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter=@gaza-action/frontend dev --filter=@gaza-action/core-api dev",
+    "dev:all": "docker compose up -d && pnpm dev",
+    "build": "pnpm --filter=@gaza-action/frontend build && pnpm --filter=@gaza-action/core-api build",
+    "build:all": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "format": "pnpm -r format",
+    "format:check": "pnpm -r format:check",
+    "test": "pnpm -r test",
+    "test:watch": "pnpm -r test:watch",
+    "test:coverage": "pnpm -r test:coverage",
+    "test:e2e": "pnpm --filter=@gaza-action/frontend test:e2e",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter=@gaza-action/core-api db:migrate",
+    "db:seed": "pnpm --filter=@gaza-action/core-api db:seed",
+    "db:reset": "pnpm --filter=@gaza-action/core-api db:reset",
+    "i18n:extract": "pnpm --filter=@gaza-action/frontend i18n:extract",
+    "i18n:add": "pnpm --filter=@gaza-action/frontend i18n:add",
+    "i18n:compile": "pnpm --filter=@gaza-action/frontend i18n:compile",
+    "secret:scan": "gitleaks detect --source=. --verbose",
+    "security:audit": "pnpm audit --prod && trivy fs .",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down -v",
+    "docker:logs": "docker compose logs -f",
+    "clean": "pnpm -r clean && rm -rf node_modules .turbo dist coverage",
+    "prepare": "husky install",
+    "commitlint": "commitlint --edit $1",
+    "release": "changeset version && pnpm install && pnpm build && changeset publish",
+    "postversion": "git push && git push --tags"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.7",
+    "@commitlint/cli": "^19.3.0",
+    "@commitlint/config-conventional": "^19.2.2",
+    "@types/node": "^20.14.10",
+    "eslint": "^8.57.0",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.7",
+    "prettier": "^3.3.2",
+    "prettier-plugin-organize-imports": "^3.2.4",
+    "prettier-plugin-packagejson": "^2.5.0",
+    "typescript": "^5.5.3",
+    "vitest": "^2.0.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "typescript": "^5.5.3"
+    },
+    "peerDependencyRules": {
+      "ignoreMissing": ["react", "react-dom", "next"]
+    },
+    "supportedArchitectures": {
+      "os": ["linux", "darwin", "win32"],
+      "cpu": ["x64", "arm64"]
+    }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

@@ -1,0 +1,30 @@
+# Gaza Action Platform — Synapse Worker Configuration
+# Federation sender worker for scaling outbound federation
+
+worker_app: synapse.app.federation_sender
+worker_name: "federation_sender_1"
+worker_replication_host: "synapse"
+worker_replication_port: 9093
+worker_replication_http_port: 8034
+worker_log_config: /data/worker_log.config
+
+# Redis for worker coordination
+redis:
+  enabled: true
+  host: redis
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+
+# Logging
+log_config: /data/worker_log.config
+
+# Metrics
+metrics_port: 9091
+metrics_bind_host: '::'
+
+# Federation settings (inherited from main)
+federation_client_minimum_tls_version: 1.2
+
+# Rate limiting for federation
+rc_federation_per_second: 10
+rc_federation_burst_count: 50
