@@ -24,7 +24,7 @@ Complete guide to setting up Gaza Action Platform for local development.
 
 ```bash
 # 1. Clone
-git clone https://github.com/gaza-action/gaza-action.git
+git clone https://github.com/arifdogan21/gaza-action.git
 cd gaza-action
 
 # 2. Run initialization script

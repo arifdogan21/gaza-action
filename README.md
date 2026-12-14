@@ -44,7 +44,7 @@ Her **instance** (ör. `gaza-action.tr`, `gaza-action.de`, `gaza-action.global`)
 
 ```bash
 # Repo klonla
-git clone https://github.com/gaza-action/gaza-action.git
+git clone https://github.com/arifdogan21/gaza-action.git
 cd gaza-action
 
 # Bağımlılıklar (pnpm önerili)
