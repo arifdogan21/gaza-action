@@ -6,6 +6,10 @@
 [![Matrix](https://img.shields.io/badge/Matrix-%23gaza--action%3Amatrix.org-009688.svg)](https://matrix.to/#/#gaza-action:matrix.org)
 [![ActivityPub](https://img.shields.io/badge/ActivityPub-Federated-ff6f00.svg)](https://activitypub.rocks/)
 
+## 📌 Proje Durumu
+
+Bu depo **v0.1.0 — temel (foundation) sürümüdür**: mimari kararlar, monorepo iskeleti, altyapı tanımları, yönetişim ve güvenlik belgeleri hazırdır. Uygulama kodu (API uç noktaları, arayüz sayfaları, Matrix botları) bir sonraki sürümde (v0.2.0) geliştirilecektir.
+
 ## 🎯 Vizyon
 
 Gaza ve Filistin için yapılan mücadeleyi; **bireysel çabadan kolektif güce**, **parçalı eylemlerden koordine stratejiye**, **merkezi platformlardan merkeziyetsiz ağa** taşımak.

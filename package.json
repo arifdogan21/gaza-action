@@ -7,10 +7,10 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gaza-action/gaza-action.git"
+    "url": "https://github.com/arifdogan21/gaza-action.git"
   },
   "bugs": {
-    "url": "https://github.com/gaza-action/gaza-action/issues"
+    "url": "https://github.com/arifdogan21/gaza-action/issues"
   },
   "homepage": "https://gaza-action.global",
   "engines": {

@@ -2,6 +2,17 @@
 
 Bu belge, yerel projeyi GitHub'a **güvenli, profesyonel, üretime hazır** bir şekilde taşımak için adım adım rehberdir.
 
+> **Mevcut durum (Aralık 2026):** Depo yayında:
+> **https://github.com/arifdogan21/gaza-action** (private)
+>
+> - İlk commit + `v0.1.0` etiketi atıldı, `main` dalına push edildi.
+> - Topics, değişkenler (variables), ortamlar (staging / production-*) ve draft release oluşturuldu.
+> - Depo şu an **kişisel hesapta** (`arifdogan21`). Daha sonra bir organizasyona (ör. `gaza-action`) taşınabilir: Settings → General → Transfer ownership.
+> - **Free plan + private depo** kısıtı: branch protection kuralları ve ortam bekleme süreleri yalnızca public depo veya GitHub Pro ile kullanılabilir. Depoyu public yapmak istediğinde bunlar yeniden çalıştırılabilir.
+> - `ci.yml` şu an **iskelet kontrollerini** (dosya yapısı, YAML/JSON doğrulama, secret taraması) çalıştırır. Uygulamalar tamamlanınca `.github/workflows/ci-full.yml` içindeki tam pipeline'ın tetikleyicileri açılmalıdır.
+>
+> Aşağıdaki adımlar sıfırdan kurulum veya başka bir bakımcı için referanstır.
+
 ---
 
 ## ✅ Ön Koşullar (Senin Makinede)
