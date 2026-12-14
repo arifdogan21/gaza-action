@@ -33,21 +33,17 @@ ssh -T git@github.com
 
 ---
 
-## 🚀 Tek Komutla Kurulum (Önerilen)
+## 🚀 Kurulum Durumu
 
-```powershell
-cd C:\Users\LENOVO\Desktop\ARDO\gaza-action
-.\scripts\github-init.ps1
+Bu depo için GitHub kurulumu **tamamlandı**. Depo yayında:
+
+```text
+https://github.com/arifdogan21/gaza-action
 ```
 
-Bu script **her şeyi yapar**:
-- Git repo başlatır
-- Güvenlik tarama yapar (gitleaks, trufflehog)
-- İlk commit atar
-- GitHub'da organizasyon/repo oluşturur (gh CLI ile)
-- Branch protection kurar
-- Secrets/Variables ayarlar
-- İlk release'ı draft olarak oluşturur
+Yapılanlar: git init + ilk commit, `v0.1.0` etiketi, GitHub deposu (private), topics, Actions değişkenleri, ortamlar (staging / production-*), draft release ve yeşil CI.
+
+> Not: Kurulumu otomatikleştiren eski `scripts/github-init.*` dosyaları, depo yayına alındığı için kaldırıldı. Aşağıdaki manuel adımlar başka bir bakımcının sıfırdan kurulum yapması veya ayarları doğrulaması için referanstır.
 
 ---
 
@@ -372,4 +368,4 @@ Push etmeden önce bunları doğrula:
 > 3. Yasal uyumluluk (KVKK, GDPR) gözden geçirilmeli
 > 4. Incident response planı test edilmeli
 
-**Hazır mısın?** `.\scripts\github-init.ps1` çalıştır ve kahve molası ver — script her şeyi halleder.
+**Sonraki adım:** Uygulama kodunu (v0.2.0) geliştirmek. Depo yayında olduğu için ek kurulum gerekmiyor; `README.md` ve `CONTRIBUTING.md` ile başlayın.
